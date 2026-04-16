@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SBTI 人格测试 — 比 MBTI 更懂你的灵魂</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0a0a0f;
+      color: #e0e0e0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* 背景动画粒子 */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 50%, rgba(120, 0, 255, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255, 0, 128, 0.06) 0%, transparent 50%),
+        radial-gradient(circle at 50% 80%, rgba(0, 255, 200, 0.05) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 40px 20px 60px;
+    }
+
+    /* ===== 开始页 ===== */
+    #start-page { text-align: center; }
+
+    .logo {
+      font-size: 72px;
+      font-weight: 900;
+      letter-spacing: -2px;
+      background: linear-gradient(135deg, #ff006e, #8338ec, #3a86ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+      line-height: 1.1;
+    }
+
+    .tagline {
+      font-size: 15px;
+      color: #666;
+      margin-bottom: 40px;
+      letter-spacing: 2px;
+    }
+
+    .intro-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 28px 24px;
+      margin-bottom: 36px;
+      text-align: left;
+    }
+
+    .intro-card h3 {
+      font-size: 16px;
+      color: #ff006e;
+      margin-bottom: 12px;
+    }
+
+    .intro-card p {
+      font-size: 14px;
+      color: #888;
+      line-height: 1.8;
+    }
+
+    .intro-card .highlight {
+      color: #c0c0c0;
+      font-weight: 700;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 36px;
+    }
+
+    .tag {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 13px;
+      color: #aaa;
+    }
+
+    .start-btn {
+      display: inline-block;
+      padding: 16px 56px;
+      font-size: 18px;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(135deg, #ff006e, #8338ec);
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 30px rgba(255, 0, 110, 0.3);
+      letter-spacing: 2px;
+    }
+
+    .start-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 50px rgba(255, 0, 110, 0.5);
+    }
+
+    .disclaimer {
+      margin-top: 20px;
+      font-size: 12px;
+      color: #444;
+    }
+
+    /* ===== 测试页 ===== */
+    #test-page { display: none; }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .progress-label {
+      font-size: 13px;
+      color: #666;
+    }
+
+    .progress-num {
+      font-size: 13px;
+      color: #8338ec;
+      font-weight: 700;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 4px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 2px;
+      margin-bottom: 40px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff006e, #8338ec, #3a86ff);
+      border-radius: 2px;
+      transition: width 0.4s ease;
+    }
+
+    .question-num {
+      font-size: 13px;
+      color: #555;
+      margin-bottom: 12px;
+    }
+
+    .question-text {
+      font-size: 22px;
+      font-weight: 900;
+      color: #f0f0f0;
+      margin-bottom: 32px;
+      line-height: 1.6;
+    }
+
+    .question-text .emoji {
+      font-size: 28px;
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      padding: 18px 20px;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      background: rgba(255,255,255,0.03);
+      font-size: 15px;
+      color: #ccc;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      text-align: left;
+      line-height: 1.5;
+      font-family: inherit;
+    }
+
+    .option-btn:hover {
+      border-color: #8338ec;
+      background: rgba(131, 56, 236, 0.1);
+      transform: translateX(6px);
+      color: #fff;
+    }
+
+    .option-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* ===== 结果页 ===== */
+    #result-page { display: none; }
+
+    .result-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 40px 28px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(131, 56, 236, 0.15) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .result-emoji {
+      font-size: 64px;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .result-code {
+      font-size: 56px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, #ff006e, #8338ec, #3a86ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      position: relative;
+      z-index: 1;
+    }
+
+    .result-name {
+      font-size: 24px;
+      font-weight: 700;
+      color: #ccc;
+      margin: 8px 0 4px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .result-rarity {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .rarity-common { background: rgba(255,255,255,0.08); color: #888; }
+    .rarity-rare { background: rgba(58, 134, 255, 0.2); color: #3a86ff; }
+    .rarity-epic { background: rgba(131, 56, 236, 0.2); color: #a855f7; }
+    .rarity-legendary { background: rgba(255, 0, 110, 0.2); color: #ff006e; }
+
+    .result-quote {
+      font-size: 16px;
+      color: #999;
+      font-style: italic;
+      margin-bottom: 24px;
+      line-height: 1.8;
+      position: relative;
+      z-index: 1;
+    }
+
+    .result-desc {
+      text-align: left;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-top: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .result-desc h4 {
+      font-size: 14px;
+      color: #8338ec;
+      margin-bottom: 10px;
+    }
+
+    .result-desc p {
+      font-size: 14px;
+      color: #888;
+      line-height: 1.9;
+    }
+
+    .result-desc .strong {
+      color: #ccc;
+      font-weight: 700;
+    }
+
+    /* 维度面板 */
+    .dims-section {
+      margin-top: 24px;
+    }
+
+    .dims-section h4 {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .dim-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .dim-label-l, .dim-label-r {
+      font-size: 12px;
+      width: 70px;
+      color: #777;
+    }
+
+    .dim-label-l { text-align: right; }
+    .dim-label-r { text-align: left; }
+
+    .dim-track {
+      flex: 1;
+      height: 6px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 3px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dim-fill-l {
+      position: absolute;
+      right: 50%;
+      top: 0;
+      height: 100%;
+      border-radius: 3px 0 0 3px;
+      background: linear-gradient(270deg, #ff006e, #ff006e88);
+      transition: width 0.6s ease;
+    }
+
+    .dim-fill-r {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      height: 100%;
+      border-radius: 0 3px 3px 0;
+      background: linear-gradient(90deg, #8338ec, #3a86ff);
+      transition: width 0.6s ease;
+    }
+
+    .dim-center {
+      position: absolute;
+      left: 50%;
+      top: -2px;
+      width: 1px;
+      height: 10px;
+      background: rgba(255,255,255,0.15);
+    }
+
+    /* 按钮组 */
+    .action-btns {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 32px;
+      flex-wrap: wrap;
+    }
+
+    .btn-restart {
+      padding: 12px 32px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #8338ec;
+      background: transparent;
+      border: 1px solid rgba(131, 56, 236, 0.3);
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    .btn-restart:hover {
+      background: rgba(131, 56, 236, 0.1);
+      border-color: #8338ec;
+    }
+
+    .btn-share {
+      padding: 12px 32px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, #ff006e, #8338ec);
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    .btn-share:hover {
+      transform: scale(1.03);
+      box-shadow: 0 0 30px rgba(255, 0, 110, 0.3);
+    }
+
+    /* 匹配度标签 */
+    .match-pct {
+      font-size: 13px;
+      color: #555;
+      margin-top: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* toast */
+    .toast {
+      position: fixed;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      background: rgba(131, 56, 236, 0.9);
+      color: #fff;
+      padding: 12px 28px;
+      border-radius: 50px;
+      font-size: 14px;
+      z-index: 999;
+      transition: transform 0.4s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 滚动条 */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+    @media (max-width: 500px) {
+      .container { padding: 24px 16px 50px; }
+      .logo { font-size: 52px; }
+      .question-text { font-size: 18px; }
+      .result-code { font-size: 42px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- ===== 开始页 ===== -->
+    <div id="start-page">
+      <div class="logo">SBTI</div>
+      <div class="tagline">MBTI 已经过时，SBTI 来了</div>
+
+      <div class="intro-card">
+        <h3>⚡ 什么是 SBTI？</h3>
+        <p>
+          <span class="highlight">Silly Big Personality Test</span>（傻乎乎的大人格测试）<br>
+          不是心理测评，而是一面<span class="highlight">互联网照妖镜</span>。<br>
+          30 道题，5 大模型，15 个维度，帮你看清自己到底<span class="highlight">怎么硬撑、怎么回避、怎么上头、怎么把事情拖到最后一晚</span>。
+        </p>
+      </div>
+
+      <div class="tags">
+        <span class="tag">🧟 死者 DEAD</span>
+        <span class="tag">🐒 吗喽 MALO</span>
+        <span class="tag">🤡 小丑 JOKE-R</span>
+        <span class="tag">💰 送钱者 ATM-er</span>
+        <span class="tag">💀 愤世者 SHIT</span>
+        <span class="tag">😴 装死者 ZZZZ</span>
+        <span class="tag">🎮 拿捏者 CTRL</span>
+        <span class="tag">💋 尤物 SEXY</span>
+      </div>
+
+      <button class="start-btn" onclick="startTest()">开始审判</button>
+      <div class="disclaimer">⚠️ 纯属娱乐，如有冒犯，说明测得准</div>
+    </div>
+
+    <!-- ===== 测试页 ===== -->
+    <div id="test-page">
+      <div class="progress-header">
+        <span class="progress-label">灵魂审判进度</span>
+        <span class="progress-num" id="progress-num">1/30</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <div id="question-area"></div>
+    </div>
+
+    <!-- ===== 结果页 ===== -->
+    <div id="result-page">
+      <div class="result-card" id="result-card"></div>
+      <div class="dims-section" id="dims-section"></div>
+      <div class="action-btns">
+        <button class="btn-restart" onclick="restart()">再测一次</button>
+        <button class="btn-share" onclick="shareResult()">复制结果分享</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+  // ===================================================================
+  //  SBTI 人格测试 — 数据 & 逻辑
+  // ===================================================================
+
+  // ---------- 五大模型 × 15 维度 ----------
+  // S=自我  E=情感  A=态度  Ac=行动  So=社交
+  // 每个维度 2 道题，共 30 道
+  const questions = [
+    // ── 自我模型 S1 S2 S3 ──
+    { emoji:"🪞", q:"半夜三点刷到损友吐槽你的截图，你的反应是？",
+      opts:[
+        { text:"哈哈哈确实，我就是这样的废物", score:{S1:1} },
+        { text:"有被冒犯到，但假装没看见", score:{S1:2} },
+        { text:"直接回怼，你算老几", score:{S1:3} },
+      ]},
+    { emoji:"💪", q:"你觉得自己在朋友圈里的定位是？",
+      opts:[
+        { text:"透明人，有没有我都一样", score:{S1:1} },
+        { text:"气氛组，偶尔发光", score:{S1:2} },
+        { text:"主心骨，没我就散了", score:{S1:3} },
+      ]},
+    { emoji:"🧠", q:"你觉得你真正了解自己吗？",
+      opts:[
+        { text:"了解个屁，我每天都是新的我", score:{S2:1} },
+        { text:"大概知道自己几斤几两", score:{S2:2} },
+        { text:"非常清楚，我的人生有明确方向", score:{S2:3} },
+      ]},
+    { emoji:"🔍", q:"做完一件丢人的事之后，你会？",
+      opts:[
+        { text:"反复回想三百遍然后社死", score:{S2:1} },
+        { text:"尴尬一会儿就忘了", score:{S2:2} },
+        { text:"丢人？我从来不觉得自己丢人", score:{S2:3} },
+      ]},
+    { emoji:"🎯", q:"如果只能用一个词形容你最在意的东西？",
+      opts:[
+        { text:"钱（真实）", score:{S3:3} },
+        { text:"自由（虚无但重要）", score:{S3:2} },
+        { text:"在意？我已经什么都不在意了", score:{S3:1} },
+      ]},
+    { emoji:"🔥", q:"你有没有那种「绝对不能触碰的底线」？",
+      opts:[
+        { text:"有，碰了我会翻脸", score:{S3:3} },
+        { text:"有，但一般忍了", score:{S3:2} },
+        { text:"没有，我的底线已经在地下室了", score:{S3:1} },
+      ]},
+
+    // ── 情感模型 E1 E2 E3 ──
+    { emoji:"💕", q:"恋爱中的你更像？",
+      opts:[
+        { text:"每天查岗八百遍，已读不回就发疯", score:{E1:1} },
+        { text:"正常谈恋爱，偶尔小作一下", score:{E1:2} },
+        { text:"有没有对象对我生活影响不大", score:{E1:3} },
+      ]},
+    { emoji:"📱", q:"喜欢的人三小时没回消息，你的状态是？",
+      opts:[
+        { text:"已经把分手理由想了十个版本", score:{E1:1} },
+        { text:"有点在意但忍住不追问", score:{E1:2} },
+        { text:"可能我也忘了自己发过消息", score:{E1:3} },
+      ]},
+    { emoji:"❤️", q:"对待感情，你属于？",
+      opts:[
+        { text:"要么不爱，爱了就往死里对人好", score:{E2:3} },
+        { text:"正常付出，量力而行", score:{E2:2} },
+        { text:"享受暧昧阶段就够了，认真你就输了", score:{E2:1} },
+      ]},
+    { emoji:"🎁", q:"你会为喜欢的人做到什么程度？",
+      opts:[
+        { text:"命都可以给（不是夸张）", score:{E2:3} },
+        { text:"能力范围内尽量满足", score:{E2:2} },
+        { text:"想想就算了，还是自己重要", score:{E2:1} },
+      ]},
+    { emoji:"🏠", q:"感情中你需要独处空间吗？",
+      opts:[
+        { text:"不需要，我恨不得24小时黏一起", score:{E3:1} },
+        { text:"偶尔需要一个人静静", score:{E3:2} },
+        { text:"非常需要，别来烦我", score:{E3:3} },
+      ]},
+    { emoji:"🚪", q:"和伴侣/好朋友吵架后你通常？",
+      opts:[
+        { text:"立刻道歉求和，受不了冷战", score:{E3:1} },
+        { text:"各自冷静一下再谈", score:{E3:2} },
+        { text:"冷处理，爱咋咋地", score:{E3:3} },
+      ]},
+
+    // ── 态度模型 A1 A2 A3 ──
+    { emoji:"🌍", q:"你觉得这个世界本质上是？",
+      opts:[
+        { text:"一坨巨大的💩", score:{A1:1} },
+        { text:"有好有坏吧，总体还行", score:{A1:2} },
+        { text:"充满希望和可能性！", score:{A1:3} },
+      ]},
+    { emoji:"🎲", q:"你信命吗？",
+      opts:[
+        { text:"信，而且我觉得命运在整我", score:{A1:1} },
+        { text:"半信半疑，努力还是要的", score:{A1:2} },
+        { text:"命运在我手上", score:{A1:3} },
+      ]},
+    { emoji:"📏", q:"面对规则和权威，你的态度是？",
+      opts:[
+        { text:"乖乖遵守，不敢造次", score:{A2:3} },
+        { text:"表面遵守，背后灵活", score:{A2:2} },
+        { text:"规则是死的人是活的，不合理就不遵守", score:{A2:1} },
+      ]},
+    { emoji:"⏰", q:"你迟到的频率大概是？",
+      opts:[
+        { text:"从不迟到，甚至提前到感到焦虑", score:{A2:3} },
+        { text:"偶尔迟到，踩点大师", score:{A2:2} },
+        { text:"迟到是我的默认设置", score:{A2:1} },
+      ]},
+    { emoji:"📖", q:"你觉得人生的意义是什么？",
+      opts:[
+        { text:"活着就是意义，想那么多干嘛", score:{A3:1} },
+        { text:"做自己喜欢的事就够了", score:{A3:2} },
+        { text:"我一直在寻找一个更大的意义", score:{A3:3} },
+      ]},
+    { emoji:"🌅", q:"面对未来，你内心更多的是？",
+      opts:[
+        { text:"焦虑，感觉什么都来不及了", score:{A3:3} },
+        { text:"走一步算一步", score:{A3:2} },
+        { text:"未来？先活过今天再说", score:{A3:1} },
+      ]},
+
+    // ── 行动驱力模型 Ac1 Ac2 Ac3 ──
+    { emoji:"⚔️", q:"面对一个有风险但可能回报巨大的机会，你会？",
+      opts:[
+        { text:"冲！犹豫就会败北", score:{Ac1:3} },
+        { text:"分析利弊后再决定", score:{Ac1:2} },
+        { text:"算了吧，我怕翻车", score:{Ac1:1} },
+      ]},
+    { emoji:"🎪", q:"你的行动风格更像？",
+      opts:[
+        { text:"先开枪再瞄准", score:{Ac1:3} },
+        { text:"瞄准了再开枪", score:{Ac1:2} },
+        { text:"瞄了半天发现枪不见了", score:{Ac1:1} },
+      ]},
+    { emoji:"🤔", q:"做重要决定时你通常？",
+      opts:[
+        { text:"三秒钟决定，跟着感觉走", score:{Ac2:3} },
+        { text:"纠结一段时间，最后选了", score:{Ac2:2} },
+        { text:"纠结到宇宙毁灭也决定不了", score:{Ac2:1} },
+      ]},
+    { emoji:"🛒", q:"网购看中一件不便宜的东西，你会？",
+      opts:[
+        { text:"直接下单，人生苦短", score:{Ac2:3} },
+        { text:"加入购物车考虑几天", score:{Ac2:2} },
+        { text:"反复比价一个月然后放弃", score:{Ac2:1} },
+      ]},
+    { emoji:"📋", q:"你制定计划后的执行率大约是？",
+      opts:[
+        { text:"接近100%，说到做到", score:{Ac3:3} },
+        { text:"50%左右，看心情", score:{Ac3:2} },
+        { text:"计划是什么？我只会列计划", score:{Ac3:1} },
+      ]},
+    { emoji:"🏃", q:"你的拖延症程度是？",
+      opts:[
+        { text:"从不拖延，效率怪物", score:{Ac3:3} },
+        { text:"小拖怡情，大事不拖", score:{Ac3:2} },
+        { text:"DDL是第一生产力，没有DDL就没有我", score:{Ac3:1} },
+      ]},
+
+    // ── 社交模型 So1 So2 So3 ──
+    { emoji:"👋", q:"在一个全是陌生人的场合，你通常会？",
+      opts:[
+        { text:"主动社交，全场都能聊", score:{So1:3} },
+        { text:"等别人来找我聊", score:{So1:2} },
+        { text:"掏出手机假装很忙", score:{So1:1} },
+      ]},
+    { emoji:"🤝", q:"你发起聊天的频率是？",
+      opts:[
+        { text:"经常主动找人聊天", score:{So1:3} },
+        { text:"偶尔主动，大多数时候等别人", score:{So1:2} },
+        { text:"从不主动，你们都忘了我也没关系", score:{So1:1} },
+      ]},
+    { emoji:"🚧", q:"朋友突然问你借一大笔钱，你？",
+      opts:[
+        { text:"关系好就借，义气大于一切", score:{So2:1} },
+        { text:"看情况，会考虑一下", score:{So2:2} },
+        { text:"不好意思，亲兄弟明算账", score:{So2:3} },
+      ]},
+    { emoji:"😑", q:"有人越过你的边界做了让你不舒服的事，你会？",
+      opts:[
+        { text:"憋着不说，不想搞得大家不愉快", score:{So2:1} },
+        { text:"委婉提一嘴", score:{So2:2} },
+        { text:"当场指出来，我不惯着谁", score:{So2:3} },
+      ]},
+    { emoji:"🎭", q:"你在不同社交场合表现差异大吗？",
+      opts:[
+        { text:"非常大，每个群里我都是不同的人", score:{So3:1} },
+        { text:"有些差异但大体一致", score:{So3:2} },
+        { text:"我永远是同一个我，爱咋咋地", score:{So3:3} },
+      ]},
+    { emoji:"🍻", q:"你最亲密的朋友了解真实的你吗？",
+      opts:[
+        { text:"不了解，我谁都不展示真实的自己", score:{So3:1} },
+        { text:"大概了解百分之六七十", score:{So3:2} },
+        { text:"完全了解，我就是敞开的书", score:{So3:3} },
+      ]},
+  ];
+
+  // ---------- 27 种人格定义 ----------
+  // pattern: 15 维度的 L/M/H 匹配模式 (*=任意)
+  const personalities = [
+    { code:"DEAD", name:"死者", emoji:"🧟", rarity:"common",
+      quote:"我没死，只是灵魂出窍比较久。",
+      desc:"精神状态已死，肉体苟活。每天的状态就是躺平等投胎。你不是不努力，只是这个世界太累了。别人觉得你消极，但你知道自己只是活得太清醒——看透了一切之后选择节能模式。",
+      traits:"自我评价低 · 佛系态度 · 执行力约等于零 · 社交最低消耗",
+      match: s => s.S1<=2 && s.A1<=2 && s.Ac3<=1 && s.So1<=2 },
+
+    { code:"MALO", name:"吗喽", emoji:"🐒", rarity:"common",
+      quote:"人生是个副本，而我只是一只快乐的吗喽。",
+      desc:"灵魂还停留在树上荡秋千的时代，用童心对抗内卷，用摆烂回应鸡汤。你没有宏大的人生规划，但你有一种让别人羡慕的本事——在任何环境里都能找到乐子。",
+      traits:"自我放飞 · 反规则 · 灵活冲动 · 快乐至上",
+      match: s => s.S3<=2 && s.A2<=1 && s.Ac1>=2 && s.Ac3<=2 },
+
+    { code:"JOKE-R", name:"小丑", emoji:"🤡", rarity:"common",
+      quote:"台上笑嘻嘻，台下 MMP。",
+      desc:"社交场上的气氛担当，用最大的笑声盖住心碎的声音。你总是把快乐带给别人，把难过留给自己。最让人心疼的人格，总在朋友圈的最角落偷偷崩溃。",
+      traits:"社交面具厚 · 情感投入高 · 自我认知混乱 · 取悦型人格",
+      match: s => s.So3<=1 && s.So1>=2 && s.E2>=2 && s.S2<=2 },
+
+    { code:"ATM-er", name:"送钱者", emoji:"💰", rarity:"common",
+      quote:"你以为我很有钱吗？不，我只是不会拒绝。",
+      desc:"人形提款机，不一定真送钱，但永远在支付——时间、精力、一个本该安宁的夜晚。像一台永远在线的ATM机，吐出的是「没事有我」的安心保证。你善良到过分，但请记住：你的生命也很重要。",
+      traits:"情感投入爆表 · 边界感为零 · 付出型人格 · 不会说不",
+      match: s => s.E2>=3 && s.So2<=1 && s.E3<=2 },
+
+    { code:"SHIT", name:"愤世者", emoji:"💀", rarity:"common",
+      quote:"这个世界就是一坨💩，但我还是每天准时清理。",
+      desc:"嘴上说世界是坨屎，手上却默默把烂摊子收拾得明明白白。嘴硬心软的代表，看似愤世嫉俗，实则比谁都认真。你不是讨厌这个世界，你只是讨厌这个世界辜负了你的期待。",
+      traits:"世界观灰暗 · 执行力强 · 嘴硬心软 · 完美主义",
+      match: s => s.A1<=1 && s.Ac3>=2 && s.S1>=2 },
+
+    { code:"ZZZZ", name:"装死者", emoji:"😴", rarity:"common",
+      quote:"别@我，我已经社会性死亡了。",
+      desc:"99+条消息？已读。工作群@你？装没看到。但在DDL前一刻，你会爆发出惊人的执行力完成所有任务。你不是真的废，你只是在等那个最关键的时刻。",
+      traits:"社交回避 · 间歇性努力 · 选择性装死 · DDL战士",
+      match: s => s.So1<=1 && s.Ac3<=2 && s.Ac2>=2 && s.E3>=2 },
+
+    { code:"CTRL", name:"拿捏者", emoji:"🎮", rarity:"epic",
+      quote:"你以为你有选择？那是我让你觉得你有选择。",
+      desc:"行走的任务管理器，天生掌控全局。表面淡定，脑子里全是算计——但不是阴险的那种，而是一切都在你的剧本里。普通人眼中的规则在你这里只是出厂设置，你随时可以超频。",
+      traits:"自我认知极强 · 决断力顶级 · 控场大师 · 战略思维",
+      match: s => s.S2>=3 && s.Ac2>=3 && s.Ac3>=3 && s.S1>=3 },
+
+    { code:"SEXY", name:"尤物", emoji:"💋", rarity:"rare",
+      quote:"不是我的错，是基因太努力了。",
+      desc:"你天生自带聚光灯效果，走到哪里都有人多看一眼。但你的魅力不只是皮相——你的自信、你说话的方式、你看人的眼神，都在释放一种「我很了解我自己，而且我很喜欢」的信号。",
+      traits:"自我评价高 · 社交主动 · 高度一致性 · 天然自信",
+      match: s => s.S1>=3 && s.So1>=3 && s.So3>=3 && s.S2>=2 },
+
+    { code:"LOVE-R", name:"多情者", emoji:"💗", rarity:"common",
+      quote:"爱意太满，现实显得有点贫瘠。",
+      desc:"在你的世界里，感情永远排第一。你容易动心、容易投入、也容易受伤。你不是恋爱脑，你只是比别人多了一颗柔软的心。但请记住，对自己好一点也是一种爱。",
+      traits:"情感焦虑 · 全身心投入 · 需要陪伴 · 感性做主",
+      match: s => s.E1<=1 && s.E2>=3 && s.E3<=2 },
+
+    { code:"SOLO", name:"孤儿", emoji:"🏔️", rarity:"rare",
+      quote:"国王的加冕仪式，通常都是一个人。",
+      desc:"你不是不擅长社交，而是觉得大多数社交都是浪费时间。你有自己的世界、自己的节奏、自己的标准。独来独往不是因为没朋友，而是因为你选择了质量而不是数量。",
+      traits:"极度独立 · 边界感强 · 高度真实 · 精神富足",
+      match: s => s.So1<=1 && s.So2>=3 && s.E3>=3 && s.S2>=2 },
+
+    { code:"BOSS", name:"领导者", emoji:"👑", rarity:"rare",
+      quote:"不是我想当领导，是你们太需要一个。",
+      desc:"天生的指挥官，看到团队乱成一锅粥就浑身难受，忍不住站出来理清秩序。你不是控制欲强，你只是有一种「如果我不管这件事就没人管得好」的自觉。大多数时候你是对的。",
+      traits:"决断力强 · 高执行力 · 社交主导 · 计划执行者",
+      match: s => s.Ac2>=3 && s.Ac3>=3 && s.So1>=3 && s.A2>=2 },
+
+    { code:"FAKE", name:"伪人", emoji:"🎭", rarity:"common",
+      quote:"每个社交场合我都是限定皮肤。",
+      desc:"你不是虚伪，你只是太会读空气了。在不同的人面前展示不同的自己，是你的生存技能。你心里住着十几个小人，每个负责应对不同的场景。很累吧？但你已经习惯了。",
+      traits:"社交差异极大 · 察言观色 · 适应力强 · 内心孤独",
+      match: s => s.So3<=1 && s.So1>=2 && s.S2<=2 },
+
+    { code:"OJBK", name:"无所谓人", emoji:"🤷", rarity:"common",
+      quote:"我说随便，是真的随便。",
+      desc:"世界在燃烧，你在吃瓜。不是不关心，而是你发现大多数事情都没有那么重要。你拥有一种罕见的能力：在任何混乱中保持内心平静。或者说，你只是懒得操心。",
+      traits:"情感平稳 · 佛系 · 低欲望 · 内心自洽",
+      match: s => s.E1>=3 && s.A3<=1 && s.S3<=2 },
+
+    { code:"MONK", name:"僧人", emoji:"🧘", rarity:"rare",
+      quote:"万般皆苦，唯有自渡。",
+      desc:"你在精神层面已经超脱了普通人的烦恼。不是你没有欲望，而是你学会了和欲望和平共处。你有自己的信仰体系——不一定是宗教，可能只是一套让你活得明白的哲学。",
+      traits:"自我认知极高 · 情绪稳定 · 追求意义 · 独立",
+      match: s => s.S2>=3 && s.A3>=3 && s.E1>=3 && s.E3>=3 },
+
+    { code:"FUCK", name:"草者", emoji:"🖕", rarity:"common",
+      quote:"管他呢，老子开心就好。",
+      desc:"你活出了很多人想活但不敢活的样子。不在乎别人怎么看你，不在乎社会期望，不在乎所谓的「应该」。你不是叛逆，你只是太诚实了——诚实地面对自己的欲望和不爽。",
+      traits:"反规则 · 冲动型 · 真实到刺眼 · 自由至上",
+      match: s => s.A2<=1 && s.Ac1>=3 && s.So3>=3 && s.So2>=2 },
+
+    { code:"THIN-K", name:"思考者", emoji:"🧐", rarity:"common",
+      quote:"让我想想……再让我想想……",
+      desc:"你的大脑24小时不停转，像一台永远不会待机的超级计算机。你分析一切、质疑一切、思考一切。吃个饭都能想到宇宙存在的意义。唯一的问题是：想太多，做太少。",
+      traits:"过度思考 · 犹豫不决 · 追求深度 · 焦虑倾向",
+      match: s => s.A3>=3 && s.Ac2<=1 && s.Ac1<=2 },
+
+    { code:"GOGO", name:"行者", emoji:"🚀", rarity:"common",
+      quote:"别废话，开干。",
+      desc:"你是行动派中的极端分子，想到什么就做什么。你的人生信条是「先开枪再瞄准」。虽然偶尔翻车，但你的人生经历比大多数人丰富十倍。毕竟，做错了可以改，不做永远不会开始。",
+      traits:"高行动力 · 果断 · 冲动 · 冒险家",
+      match: s => s.Ac1>=3 && s.Ac2>=3 && s.Ac3>=2 },
+
+    { code:"POOR", name:"贫困者", emoji:"🥲", rarity:"legendary",
+      quote:"贫穷限制了我的一切，除了想象力。",
+      desc:"不一定是真的穷（也可能是真的），但你对物质有一种深入骨髓的匮乏感。省钱是本能，薅羊毛是艺术。你可能在精神上很富有，但银行卡余额总是在提醒你：醒醒。",
+      traits:"物质焦虑 · 自我价值感低 · 节省型 · 悲观现实主义",
+      match: s => s.S1<=1 && s.S3>=3 && s.A1<=2 && s.Ac1<=1 },
+
+    { code:"IMSB", name:"傻者", emoji:"🤪", rarity:"common",
+      quote:"聪明的人太多了，我来当快乐的那个。",
+      desc:"你有一种天然的憨态可掬，让人想保护。不是真傻，而是你选择用简单的方式面对复杂的世界。你的快乐很纯粹，不需要豪车豪宅，一碗炸酱面就能笑出声。这个世界需要更多像你这样的人。",
+      traits:"自我放飞 · 快乐至上 · 纯真 · 乐观",
+      match: s => s.S2<=1 && s.A1>=2 && s.E1>=2 && s.So3>=2 },
+
+    { code:"WOC!", name:"握草人", emoji:"😱", rarity:"common",
+      quote:"woc！不是吧！真的假的！",
+      desc:"你对世界永远保持着新鲜感和惊讶。什么事到你这里都能变得很dramatic。你不是反应过度，你只是对生活有着比别人更强烈的感知力。和你在一起永远不会无聊——因为你能让一个普通的晚饭变成一出大戏。",
+      traits:"情绪丰富 · 感知力强 · 戏剧化 · 感性",
+      match: s => s.E2>=2 && s.A3>=2 && s.Ac1>=2 && s.So1>=2 },
+
+    { code:"MUM", name:"妈妈", emoji:"🫶", rarity:"common",
+      quote:"你吃了吗？外面冷多穿点。",
+      desc:"不管你是什么性别什么年纪，你在朋友圈里就是妈妈的角色。谁感冒了你第一个嘘寒问暖，谁分手了你半夜陪聊。你操心的范围从朋友的晚饭到同事的人生规划。累吗？累。但你就是忍不住。",
+      traits:"极致关爱 · 付出型 · 操心命 · 情感敏锐",
+      match: s => s.E2>=3 && s.So1>=2 && s.So2<=2 && s.A2>=2 },
+
+    { code:"OH-NO", name:"哦不人", emoji:"😰", rarity:"common",
+      quote:"完了完了完了完了完了……",
+      desc:"你永远在为还没发生的事情焦虑。天塌了你是第一个慌的人。但矛盾的是，你越焦虑反而越小心翼翼，所以真正出问题的次数并不多。你的焦虑是一种诡异的保护机制。",
+      traits:"高度焦虑 · 谨慎 · 计划意识强 · 想太多",
+      match: s => s.A3>=3 && s.A2>=3 && s.Ac1<=1 && s.S1<=2 },
+
+    { code:"THAN-K", name:"感恩者", emoji:"🙏", rarity:"common",
+      quote:"谢谢你还愿意和我做朋友。",
+      desc:"你对身边的人和事总是充满感激，有时候感激到让人心疼。你觉得自己不够好，所以别人对你好一点你就受宠若惊。其实你值得这世界上所有的好，只是你不知道而已。",
+      traits:"自我评价偏低 · 感恩型 · 善良 · 容易感动",
+      match: s => s.S1<=2 && s.E2>=2 && s.A1>=2 && s.So2<=2 },
+
+    { code:"Dior-s", name:"屌丝", emoji:"🎸", rarity:"common",
+      quote:"我不是穷，我只是在体验生活。",
+      desc:"你可能物质上不太富裕，但精神世界异常丰富。你有自己的小爱好、小乐趣、小世界。你不追求所谓的成功人生，因为你的成功标准和主流不一样——今天开心了就是成功。",
+      traits:"低欲望 · 自得其乐 · 接地气 · 随遇而安",
+      match: s => s.S3<=2 && s.A3<=1 && s.Ac1<=2 && s.E1>=2 },
+
+    { code:"IMFW", name:"废物", emoji:"🗑️", rarity:"legendary",
+      quote:"不是我不行，是这个世界不配。",
+      desc:"恭喜你获得了全场最稀有的人格类型。你在所有维度上都表现出了一种「彻底放弃治疗」的气质。但说真的，能在这个卷疯了的世界里坦然接受自己是废物，也需要一种大智慧。",
+      traits:"全面摆烂 · 自嘲大师 · 反卷先锋 · 躺平哲学家",
+      match: s => s.S1<=1 && s.Ac3<=1 && s.Ac1<=1 && s.So1<=1 && s.A1<=1 },
+
+    // 兜底
+    { code:"HHHH", name:"傻乐者", emoji:"😆", rarity:"legendary",
+      quote:"不管你信不信，反正我挺快乐的。",
+      desc:"你是一个无法被简单归类的灵魂。你的各项指标太过均衡，以至于没有任何标签能完美描述你。这是一种极其稀有的状态——你既不偏激也不佛系，既不狂热也不冷漠。你就是你，独一无二的HHHH。",
+      traits:"无法定义 · 独一无二 · 平衡大师 · 薛定谔的人格",
+      match: () => true },
+  ];
+
+  // ========== 状态 ==========
+  let current = 0;
+  let dimScores = {};
+
+  // ========== 核心函数 ==========
+  function startTest() {
+    current = 0;
+    dimScores = { S1:0,S2:0,S3:0, E1:0,E2:0,E3:0, A1:0,A2:0,A3:0, Ac1:0,Ac2:0,Ac3:0, So1:0,So2:0,So3:0 };
+    document.getElementById('start-page').style.display = 'none';
+    document.getElementById('test-page').style.display = 'block';
+    document.getElementById('result-page').style.display = 'none';
+    renderQ();
+  }
+
+  function renderQ() {
+    const q = questions[current];
+    const total = questions.length;
+    document.getElementById('progress-num').textContent = `${current+1}/${total}`;
+    document.getElementById('progress-fill').style.width = `${((current+1)/total)*100}%`;
+
+    let optsHTML = q.opts.map((o, i) =>
+      `<button class="option-btn" onclick="pick(${i})">${o.text}</button>`
+    ).join('');
+
+    document.getElementById('question-area').innerHTML = `
+      <div class="question-num">Q${current+1}</div>
+      <div class="question-text">
+        <span class="emoji">${q.emoji}</span>
+        ${q.q}
+      </div>
+      <div class="options">${optsHTML}</div>
+    `;
+  }
+
+  function pick(idx) {
+    const q = questions[current];
+    const chosen = q.opts[idx];
+    for (let dim in chosen.score) {
+      dimScores[dim] += chosen.score[dim];
+    }
+    current++;
+    if (current < questions.length) {
+      renderQ();
+    } else {
+      calcResult();
+    }
+  }
+
+  // 每维度总分 2~6，映射到 L(1) M(2) H(3)
+  function toLMH(val) {
+    if (val <= 2) return 1; // L
+    if (val <= 4) return 2; // M
+    return 3; // H
+  }
+
+  function calcResult() {
+    // 转换为 L/M/H
+    const s = {};
+    for (let d in dimScores) {
+      s[d] = toLMH(dimScores[d]);
+    }
+
+    // 找匹配的人格（顺序匹配，第一个中的就是结果，最后兜底）
+    let result = personalities[personalities.length - 1]; // 兜底
+    for (let p of personalities) {
+      if (p.match(s)) {
+        result = p;
+        break;
+      }
+    }
+
+    showResult(result, s);
+  }
+
+  function showResult(p, s) {
+    document.getElementById('test-page').style.display = 'none';
+    document.getElementById('result-page').style.display = 'block';
+
+    const rarityMap = {
+      common: ['⚪ 常见人格', 'rarity-common'],
+      rare: ['🔵 稀有人格', 'rarity-rare'],
+      epic: ['🟣 史诗人格', 'rarity-epic'],
+      legendary: ['🔴 传说人格', 'rarity-legendary'],
+    };
+
+    const [rarityText, rarityClass] = rarityMap[p.rarity] || rarityMap.common;
+
+    document.getElementById('result-card').innerHTML = `
+      <div class="result-emoji">${p.emoji}</div>
+      <div class="result-code">${p.code}</div>
+      <div class="result-name">${p.name}</div>
+      <div class="result-rarity ${rarityClass}">${rarityText}</div>
+      <div class="result-quote">"${p.quote}"</div>
+      <div class="result-desc">
+        <h4>🔍 灵魂扫描报告</h4>
+        <p>${p.desc}</p>
+        <br>
+        <p><span class="strong">关键词：</span>${p.traits}</p>
+      </div>
+      <div class="match-pct">人格匹配完成 · 结果仅供娱乐</div>
+    `;
+
+    // 维度雷达
+    const dimDefs = [
+      { l:"自我怀疑", r:"自信爆棚", key:"S1" },
+      { l:"灵魂混沌", r:"清醒自知", key:"S2" },
+      { l:"万念俱灰", r:"有所执念", key:"S3" },
+      { l:"恋爱脑", r:"铁石心肠", key:"E1" },
+      { l:"浅尝辄止", r:"全身心投入", key:"E2" },
+      { l:"黏人精", r:"独立大师", key:"E3" },
+      { l:"世界是💩", r:"世界真美好", key:"A1" },
+      { l:"自由散漫", r:"规则守护者", key:"A2" },
+      { l:"活在当下", r:"追寻意义", key:"A3" },
+      { l:"怂包一个", r:"勇往直前", key:"Ac1" },
+      { l:"纠结到死", r:"三秒决定", key:"Ac2" },
+      { l:"只列计划", r:"执行怪物", key:"Ac3" },
+      { l:"社恐晚期", r:"社牛本牛", key:"So1" },
+      { l:"毫无边界", r:"铜墙铁壁", key:"So2" },
+      { l:"千面人", r:"真实到刺眼", key:"So3" },
+    ];
+
+    let dimsHTML = '<h4>📊 15 维灵魂画像</h4>';
+    dimDefs.forEach(d => {
+      const val = s[d.key]; // 1~3
+      let lw = 0, rw = 0;
+      if (val === 1) { lw = 40; rw = 0; }
+      else if (val === 2) { lw = 10; rw = 10; }
+      else { lw = 0; rw = 40; }
+
+      dimsHTML += `
+        <div class="dim-row">
+          <span class="dim-label-l">${d.l}</span>
+          <div class="dim-track">
+            <div class="dim-fill-l" style="width:${lw}%"></div>
+            <div class="dim-center"></div>
+            <div class="dim-fill-r" style="width:${rw}%"></div>
+          </div>
+          <span class="dim-label-r">${d.r}</span>
+        </div>
+      `;
+    });
+
+    document.getElementById('dims-section').innerHTML = dimsHTML;
+
+    // 保存结果供分享用
+    window._lastResult = p;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function restart() {
+    document.getElementById('result-page').style.display = 'none';
+    document.getElementById('start-page').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function shareResult() {
+    const p = window._lastResult;
+    if (!p) return;
+    const text = `【SBTI 人格测试结果】\n我是 ${p.emoji} ${p.code}（${p.name}）\n"${p.quote}"\n\n关键词：${p.traits}\n\n你也来测测 👉`;
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('已复制到剪贴板，快去分享吧！');
+    }).catch(() => {
+      showToast('复制失败，请手动复制');
+    });
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+  </script>
+</body>
+</html>
